@@ -4,7 +4,7 @@ A multi-tenant B2B SaaS that turns unstructured business documents (PDFs, spread
 
 It runs on open-source models: self-hosted Llama 3.1 via Ollama for private deployments, or any OpenAI-compatible API (such as Groq) for a public demo.
 
-**Live demo:** _add your Vercel URL here_ · **Deploy your own for free:** [DEPLOY.md](DEPLOY.md) · **How it works, in depth:** [GUIDE.md](GUIDE.md)
+**Live demo:** _coming soon_ · **Deploy your own for free:** [DEPLOY.md](DEPLOY.md) · **How it works, in depth:** [GUIDE.md](GUIDE.md)
 
 ## The agent
 
@@ -64,7 +64,7 @@ No GPU or a slow laptop? Set `LLM_PROVIDER=openai` and `LLM_API_KEY=<your Groq k
 
 ## Deploy for free
 
-Vercel (frontend) + Render (API) + Neon (Postgres) + Qdrant Cloud + Groq, all on free tiers. Step-by-step instructions, including pushing to GitHub: **[DEPLOY.md](DEPLOY.md)**.
+Vercel (frontend) + Render (API) + Neon (Postgres) + Qdrant Cloud + Groq, all on free tiers. Step-by-step instructions: **[DEPLOY.md](DEPLOY.md)**.
 
 ## Key engineering decisions
 

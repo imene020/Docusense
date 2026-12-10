@@ -1,16 +1,16 @@
-# DocuSense — The Complete Study Guide
+# DocuSense — Design guide
 
-Everything you need to explain this project: what the product is, how each part works, why each technical choice was made, and how to talk about it. Read it once top to bottom, then use it as a reference before interviews.
+What DocuSense is, how each part works, and why each technical choice was made.
 
 ---
 
-## 1. The pitch
+## 1. Overview
 
-**Thirty-second version.** Companies drown in PDFs, contracts, invoices and spreadsheets. Finding one answer means opening ten files. DocuSense lets a company upload all of it and ask questions in plain English, like "how does the termination clause differ between our Acme and Globex contracts?", and get an answer in seconds that cites the exact file and page. It runs on open-source models that can be hosted on the company's own servers, so confidential data doesn't have to leave the building.
+**In brief.** Companies drown in PDFs, contracts, invoices and spreadsheets. Finding one answer means opening ten files. DocuSense lets a company upload all of it and ask questions in plain English, like "how does the termination clause differ between our Acme and Globex contracts?", and get an answer in seconds that cites the exact file and page. It runs on open-source models that can be hosted on the company's own servers, so confidential data doesn't have to leave the building.
 
-**Two-minute version.** DocuSense is a multi-tenant SaaS platform: many companies share one deployment, and each company's data is walled off from every other's, down to the vector database. Uploaded documents go through layout-aware ingestion that keeps tables and headings intact, so a balance sheet stays a table instead of turning into a jumble of numbers. Questions are handled by an agent built with **LangGraph**. The agent first decides what kind of question it's facing. Small talk gets a direct reply. A normal question gets one search. A comparison gets broken into one sub-question per document, each searched separately. The agent then grades every piece of evidence it found, throws out what's irrelevant, rewrites any search that came back empty, and only then writes an answer restricted to verified evidence, with citations. An admin dashboard tracks latency, throughput, cache efficiency, which paths the agent takes and user satisfaction, which is what operating an AI system in production looks like.
+**In more detail.** DocuSense is a multi-tenant SaaS platform: many companies share one deployment, and each company's data is walled off from every other's, down to the vector database. Uploaded documents go through layout-aware ingestion that keeps tables and headings intact, so a balance sheet stays a table instead of turning into a jumble of numbers. Questions are handled by an agent built with **LangGraph**. The agent first decides what kind of question it's facing. Small talk gets a direct reply. A normal question gets one search. A comparison gets broken into one sub-question per document, each searched separately. The agent then grades every piece of evidence it found, throws out what's irrelevant, rewrites any search that came back empty, and only then writes an answer restricted to verified evidence, with citations. An admin dashboard tracks latency, throughput, cache efficiency, which paths the agent takes and user satisfaction, which is what operating an AI system in production looks like.
 
-**Three differentiators to remember:**
+**Three key properties:**
 - *Private by architecture*: the LLM can run on your own hardware.
 - *Accurate by design*: the agent checks its own evidence before answering, and cites sources.
 - *Operable*: real metrics, background ingestion, tenant isolation, free-tier deployable.
@@ -107,7 +107,7 @@ START → cache ──hit──────────────────�
 
 ### Multi-tenancy, running through everything
 
-Every company is an `Organization`. Every user's login token (JWT) carries their `org_id`. Every table has an `org_id` column and every query filters on it. Most importantly, the tenant filter is applied **inside Qdrant** on every search and delete, so the vector search physically can't return another company's chunks even if the application code had a bug. Cache keys are prefixed with the org too. This layered protection is exactly what interviewers probe when you say "multi-tenant."
+Every company is an `Organization`. Every user's login token (JWT) carries their `org_id`. Every table has an `org_id` column and every query filters on it. Most importantly, the tenant filter is applied **inside Qdrant** on every search and delete, so the vector search physically can't return another company's chunks even if the application code had a bug. Cache keys are prefixed with the org too.
 
 ---
 
@@ -198,7 +198,7 @@ Environment variables select everything. That's a deliberate design point: confi
 
 ---
 
-## 6. Technical decisions (your interview answers)
+## 6. Technical decisions
 
 **Why LangGraph?** The agent has decisions (which route), fan-out (several sub-questions in parallel) and a loop (rewrite and retry). In plain Python that becomes nested `if`s and `while` loops that are hard to follow and test. LangGraph makes each step a named node and each decision a conditional edge, so the control flow is explicit, each node can be tested on its own, the graph can be drawn automatically, and adding a new path means adding a node and an edge.
 
@@ -220,7 +220,7 @@ Environment variables select everything. That's a deliberate design point: confi
 
 **Why fastembed instead of sentence-transformers?** Same bge-small model, but on ONNX Runtime instead of PyTorch: a few hundred MB of memory instead of about 1.5 GB, and a much smaller image. That's what lets the API run on a 512 MB free instance.
 
-**Why a pluggable LLM provider?** The private-deployment pitch needs self-hosted Ollama; a free public demo can't include a GPU. One setting switches between them with identical agent behaviour. It's also how you'd add vLLM or another provider later.
+**Why a pluggable LLM provider?** Private deployments need self-hosted Ollama; a free public demo can't include a GPU. One setting switches between them with identical agent behaviour. It's also how you'd add vLLM or another provider later.
 
 **Why Celery and an inline mode?** Celery is the production pattern for slow jobs: survives crashes, scales by adding workers. Free hosts don't offer worker processes, so the same ingestion function can also run as a background task inside the API. Same code, chosen by configuration.
 
@@ -240,7 +240,7 @@ Environment variables select everything. That's a deliberate design point: confi
 
 ---
 
-## 7. How to demo it (two minutes)
+## 7. Demo walkthrough (two minutes)
 
 1. Show the Documents page with two contracts and a spreadsheet indexed.
 2. Ask "What was Q3 revenue by region?" → point at the `single` route badge and the citations.

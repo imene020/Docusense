@@ -1,8 +1,8 @@
-# Putting DocuSense on GitHub and deploying it for free
+# Deploying DocuSense for free
 
-This guide has three parts, in this order:
+The free deployment runs the frontend on Vercel and the API on Render, with managed free tiers for the database, vector store and LLM. It has three parts:
 
-1. **Push the code to GitHub.** The hosting services deploy straight from your repository.
+1. **Get your own copy of the code.** The hosting services deploy straight from a GitHub repository.
 2. **Create the free service accounts** (database, vector store, LLM).
 3. **Deploy the backend to Render and the frontend to Vercel**, then connect them.
 
@@ -10,63 +10,16 @@ Budget about an hour the first time. Everything below was checked against each p
 
 ---
 
-## Part 1 — Upload to GitHub (from VS Code)
+## Part 1 — Get your own copy
 
-### 1.1 One-time setup
-
-1. Install Git from https://git-scm.com (on Windows, accept the defaults). Restart VS Code afterwards.
-2. Create a free account at https://github.com if you don't have one.
-3. In the VS Code terminal (`` Ctrl+` ``), tell Git who you are:
-   ```bash
-   git config --global user.name "Your Name"
-   git config --global user.email "you@example.com"
-   ```
-
-### 1.2 Create the repository on GitHub
-
-1. Go to https://github.com/new.
-2. Repository name: `docusense`. Visibility: **Public** (recruiters need to see it).
-3. Leave "Add a README", ".gitignore" and "license" **unchecked**. The project already has them.
-4. Click **Create repository** and keep the page open; you need its URL.
-
-### 1.3 Push your code
-
-In the VS Code terminal, inside the `docusense` folder:
+Fork [imene020/Docusense](https://github.com/imene020/Docusense) on GitHub, or clone it and push it to a repository of your own:
 
 ```bash
-git init
-git add .
-git status
+git clone https://github.com/imene020/Docusense.git docusense
+cd docusense
 ```
 
-**Check the `git status` output before going further.** You should see `backend/`, `frontend/`, `README.md` and so on. You must **not** see `.env`. That file holds your secrets, and `.gitignore` keeps it out. If `.env` appears, stop and make sure `.gitignore` contains a line reading `.env`.
-
-Then:
-
-```bash
-git commit -m "DocuSense: agentic RAG platform with LangGraph"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/docusense.git
-git push -u origin main
-```
-
-The first push opens a browser window asking you to sign in to GitHub. Approve it. Refresh the GitHub page and your code is there.
-
-**Prefer clicking to typing?** VS Code's Source Control panel (the branch icon in the left sidebar) has a **Publish to GitHub** button that does all of the above in one step. It still respects `.gitignore`.
-
-**Future changes:** after editing code, run
-```bash
-git add .
-git commit -m "Describe what you changed"
-git push
-```
-Render and Vercel redeploy automatically on every push.
-
-### 1.4 Make the repo look good
-
-- On the repo page, click the gear next to **About** and add a description ("Multi-tenant agentic RAG platform: LangGraph, FastAPI, Qdrant, Next.js") and topics: `rag`, `langgraph`, `fastapi`, `qdrant`, `llm`, `nextjs`.
-- After Part 3, put your live URL in the About box's website field.
-- GitHub renders the agent diagram in the README automatically, so visitors see the LangGraph flow on the front page.
+Secrets live in `.env`, which `.gitignore` keeps out of the repository. Never commit it. Render and Vercel redeploy automatically on every push to the connected repository.
 
 ---
 
@@ -84,7 +37,7 @@ The free deployment swaps each container from `docker-compose.yml` for a free ma
 | Cache (optional) | Redis container | **Upstash** Redis | 256 MB, 500k commands per month. |
 | LLM | Ollama on your GPU | **Groq** API (`llama-3.1-8b-instant`) | 30 requests/min, 6,000 tokens/min, 500k tokens/day. |
 
-**About the LLM swap.** The free demo calls Llama 3.1 8B on Groq, so it runs the same model family as your self-hosted setup without needing a GPU. Groq is a third-party API, so the public demo does not keep data on your own infrastructure. That's fine for sample documents. The private deployment keeps `LLM_PROVIDER=ollama`, and that's what you pitch to companies. Say this plainly if anyone asks; it shows you understand the trade-off.
+**About the LLM swap.** The free demo calls Llama 3.1 8B on Groq, so it runs the same model family as your self-hosted setup without needing a GPU. Groq is a third-party API, so the public demo does not keep data on your own infrastructure. That's fine for sample documents. Private deployments keep `LLM_PROVIDER=ollama`.
 
 **Why not Hugging Face Spaces?** Docker Spaces now require a paid PRO plan to create, so they aren't a free option anymore.
 
@@ -177,7 +130,7 @@ Back in Render → **Environment**, set `CORS_ORIGINS` to your Vercel URL, for e
 
 ## Living with the free tier
 
-**The first visit after a quiet spell is slow.** Render puts the API to sleep after 15 minutes without traffic and waking it takes about a minute, so the login page may hang briefly. Before a demo or interview, open `/health` a minute ahead to wake it up. If you want it always awake, Render's Starter plan costs $7/month.
+**The first visit after a quiet spell is slow.** Render puts the API to sleep after 15 minutes without traffic and waking it takes about a minute, so the login page may hang briefly. Before a demo, open `/health` a minute ahead to wake it up. If you want it always awake, Render's Starter plan costs $7/month.
 
 **Uploaded files don't persist on Render's free disk.** That's fine here: each file is parsed and indexed into Qdrant and Postgres right after upload, and those keep the data. Only the original file is lost on restart. Keep demo uploads small, because 0.1 CPU makes embedding large PDFs slow.
 
