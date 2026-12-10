@@ -40,5 +40,5 @@ async def health():
 
 @app.get("/agent/graph")
 async def agent_graph():
-    """Mermaid source of the LangGraph agent — paste into mermaid.live to view."""
+    """Mermaid source of the LangGraph agent."""
     return {"mermaid": graph_mermaid()}

@@ -4,7 +4,7 @@ A multi-tenant B2B SaaS that turns unstructured business documents (PDFs, spread
 
 It runs on open-source models: self-hosted Llama 3.1 via Ollama for private deployments, or any OpenAI-compatible API (such as Groq) for a public demo.
 
-**Live demo:** _coming soon_ · **Deploy your own for free:** [DEPLOY.md](DEPLOY.md) · **How it works, in depth:** [GUIDE.md](GUIDE.md)
+**Live demo:** _coming soon_ · **Design guide:** [GUIDE.md](GUIDE.md)
 
 ## The agent
 
@@ -47,24 +47,6 @@ All of it lives in [`backend/app/services/agent.py`](backend/app/services/agent.
 **Multi-tenancy.** Every row carries `org_id`, every JWT carries the tenant claim, and the tenant filter is applied inside Qdrant on every search and delete, so one company's vectors can't be returned to another even if application code had a bug.
 
 **Operations.** Every query logs latency, retrieval and LLM time, tokens/sec, the route taken, sub-question count, rewrites and cache hits. The admin dashboard aggregates them, including p95 latency and user feedback.
-
-## Run it locally
-
-You need Docker Desktop and [Ollama](https://ollama.com).
-
-```bash
-ollama pull llama3.1:8b          # or llama3.2:3b on a laptop with 8 GB RAM
-cp .env.example .env             # defaults already point at Ollama on your machine
-docker compose up --build
-```
-
-Open http://localhost, create a workspace, upload documents and ask questions. The API docs are at http://localhost/api/docs.
-
-No GPU or a slow laptop? Set `LLM_PROVIDER=openai` and `LLM_API_KEY=<your Groq key>` in `.env` to use a hosted model instead.
-
-## Deploy for free
-
-Vercel (frontend) + Render (API) + Neon (Postgres) + Qdrant Cloud + Groq, all on free tiers. Step-by-step instructions: **[DEPLOY.md](DEPLOY.md)**.
 
 ## Key engineering decisions
 

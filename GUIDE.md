@@ -27,7 +27,7 @@ The underlying technique is **RAG, Retrieval-Augmented Generation**: before aski
 
 ## 3. How it works in a nutshell
 
-There are two pipelines. Understand both and you understand the app.
+The app has two pipelines.
 
 ### Pipeline A — Ingestion (when a file is uploaded)
 
@@ -150,7 +150,7 @@ Environment variables select everything. That's a deliberate design point: confi
 - `.env.example`: every setting, with defaults that work locally. Copy it to `.env`, which Git ignores.
 - `render.yaml`: a Render "Blueprint" describing the free API deployment; secrets are typed into Render's dashboard, never committed.
 - `nginx/nginx.conf`: the reverse proxy. Strips the `/api` prefix, allows 100 MB uploads, and uses 300-second timeouts because LLM answers on a laptop are slow.
-- `README.md` (the repo's front page), `DEPLOY.md` (GitHub + free hosting), this guide.
+- `README.md` (the repo's front page) and this guide.
 
 ### Backend — `backend/app/`
 
@@ -237,21 +237,3 @@ Environment variables select everything. That's a deliberate design point: confi
 - The semantic cache scans up to 200 entries per lookup; at scale it would need its own vector index.
 - On the free Groq tier, heavy usage hits the tokens-per-minute limit, which the client handles by waiting and retrying.
 - The free demo sends text to Groq; the private deployment uses Ollama to keep everything in-house.
-
----
-
-## 7. Demo walkthrough (two minutes)
-
-1. Show the Documents page with two contracts and a spreadsheet indexed.
-2. Ask "What was Q3 revenue by region?" → point at the `single` route badge and the citations.
-3. Ask "Compare the termination terms in the two contracts" → open the sub-questions and "Agent steps": `router:multi_doc → decompose:2 → …`. Point out that the sources come from both files.
-4. Ask something vaguely worded ("how much warning before ending the deal?") → show "self-corrected" and the `grade:0 → rewrite → retrieve` loop in the trace.
-5. Ask the revenue question again → "cached", about 40 ms.
-6. Open the Dashboard → latency, p95, routing mix, feedback.
-7. Open `/agent/graph` or the README diagram → "this is the LangGraph graph those traces walked through."
-
----
-
-## 8. Glossary
-
-**RAG** — retrieve relevant text first, then have the LLM answer from it. **Agentic RAG** — RAG where the system makes decisions mid-way (route, grade, retry). **LangGraph** — a library for building agents as graphs of steps with shared state. **Node** — one step in the graph (a function). **Conditional edge** — a branch whose destination is decided at runtime from the state. **State** — the shared dictionary every node reads and updates. **Embedding** — a list of numbers representing a text's meaning; similar meanings have similar numbers. **Vector database** — stores embeddings and finds the most similar ones fast. **BM25** — classic keyword relevance scoring. **RRF** — merging ranked lists by rank position. **Chunk** — a small piece of a document sized for search and prompting. **Hallucination** — an LLM inventing plausible-sounding falsehoods. **Grounding** — forcing answers to come from retrieved evidence. **Multi-tenant** — one deployment serving many isolated customers. **JWT** — a signed, self-contained login token. **Celery** — Python's standard background job queue. **p95 latency** — the time under which 95% of requests finish. **Ollama** — a local server that runs open-source LLMs. **Groq** — a hosted API serving open-source models very fast. **ONNX Runtime** — a lightweight engine for running ML models without PyTorch. **Tokens per second** — how fast the LLM generates text.
