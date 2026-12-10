@@ -29,7 +29,7 @@ The free deployment swaps each container from `docker-compose.yml` for a free ma
 
 | Piece | Local (docker compose) | Free deployment | Free-tier limits that matter |
 |---|---|---|---|
-| Frontend | Next.js container | **Vercel** Hobby | Personal, non-commercial use only. A portfolio demo is fine. |
+| Frontend | Next.js container | **Vercel** Hobby | Personal, non-commercial use only, which covers a public demo. |
 | Backend API | FastAPI container | **Render** free web service | 512 MB RAM, 0.1 CPU. Sleeps after 15 min idle; the first request then takes about a minute. |
 | Ingestion worker | Celery container | Runs inside the API (`INGEST_MODE=inline`) | Render's free tier has no background workers. |
 | Postgres | Postgres container | **Neon** | 0.5 GB per project. Scales to zero when idle. |
