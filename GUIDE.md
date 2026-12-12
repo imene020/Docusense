@@ -147,7 +147,7 @@ Environment variables select everything. That's a deliberate design point: confi
 
 ### Root
 - `docker-compose.yml`: all services for local or self-hosted runs, with persistent volumes, a Postgres health check (the API waits until the database is ready), and the `host.docker.internal` mapping that lets containers reach Ollama on your laptop.
-- `.env.example`: every setting, with defaults that work locally. Copy it to `.env`, which Git ignores.
+- `.env.example`: every setting, with defaults that work locally; real values live in `.env`, which Git ignores.
 - `render.yaml`: a Render "Blueprint" describing the free API deployment; secrets are typed into Render's dashboard, never committed.
 - `nginx/nginx.conf`: the reverse proxy. Strips the `/api` prefix, allows 100 MB uploads, and uses 300-second timeouts because LLM answers on a laptop are slow.
 - `README.md` (the repo's front page) and this guide.
